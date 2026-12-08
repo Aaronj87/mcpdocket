@@ -1,192 +1,166 @@
 # MCP Docket
 
-A visual development, testing, debugging, and monitoring environment for
-[Model Context Protocol](https://modelcontextprotocol.io) (MCP) servers.
-Connect to a server, discover what it offers, test its tools from
-schema-generated forms, save regression test suites, diagnose connection
-problems, and keep a full history of everything that happened, all in one
-local app with no account and no cloud component.
+A local development console for Model Context Protocol (MCP) servers: connect, discover tools, resources, and prompts, call them from schema-generated forms, save regression suites, and keep a full history, with no account and no cloud component.
 
-> **Name note:** This project was renamed from "MCP Studio" to
-> **MCP Docket** on 2026-12-08, because other products in the MCP space
-> already use the old name.
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Language](https://img.shields.io/badge/language-Python-yellow)
+[![CI](https://github.com/Aaronj87/mcpdocket/actions/workflows/ci.yml/badge.svg)](https://github.com/Aaronj87/mcpdocket/actions/workflows/ci.yml)
 
-**What running it shows:** a local web app at http://127.0.0.1:5000 with
-views for Servers (saved server configurations and connect/disconnect),
-the Tool Playground (schema-generated forms with raw request and
-response panes), Test Suites, the Connection Doctor, capability
-comparison, and the execution history timeline. Connect to the bundled
-example server first to see every view populated with real data.
+![MCP Docket playground calling the add tool on the bundled example server](docs/screenshots/02-playground.png)
 
-## Why
+## Overview
 
-The official MCP Inspector is excellent for poking one server by hand,
-but it stops there: nothing is saved, there are no reusable tests, and a
-failed connection is just an error message. MCP Docket keeps the
-inspector experience and adds the workflow around it: persistent
-history, a Connection Doctor that explains failures, regression suites
-that catch server changes, a transparent health score, side-by-side
-capability comparison, and generated starter integration code.
+MCP servers are usually debugged with raw JSON-RPC in a terminal or ad hoc client scripts. MCP Docket gives a server under development the same treatment a REST API gets from its tooling: a registry of server configurations, one-click connect and capability discovery, a playground that builds a form from each tool's input schema and shows the exact request and response JSON, a doctor that diagnoses connection problems, and test suites that re-run tool calls with assertions so a server change that breaks a tool shows up as a failing case instead of a surprise.
 
-## Features
+It speaks to real servers over stdio and Streamable HTTP. A working example MCP server is bundled, so the full loop (connect, discover, call, test) runs out of the box with nothing to install and nothing to pay for.
 
-- **Real MCP client** speaking JSON-RPC 2.0 per the specification:
-  `initialize` handshake with protocol version negotiation (offers
-  2025-06-18), `notifications/initialized`, tools, resources, resource
-  templates, and prompts, over **stdio** and **Streamable HTTP**
-  (plain JSON or SSE responses, `Mcp-Session-Id` session handling).
-- **Server configurations**: save many servers (stdio command/args or
-  HTTP URL), each with its own timeout and security settings. Nothing is
-  ever started automatically: a server process runs only when you click
-  Connect on a configuration you saved.
-- **Visual Tool Playground**: forms generated from each tool's
-  `inputSchema`, client-side validation (a documented JSON Schema
-  subset), a raw JSON mode, and side-by-side raw request/response panes
-  with latency.
-- **Connection Doctor**: diagnostics for config mistakes, commands not
-  on PATH, unreachable endpoints, auth failures (HTTP 401/403), timeouts,
-  handshake/protocol failures, and tool schema sanity, each finding tied
-  to observable evidence with a concrete recommendation.
-- **Test Suite Builder**: reusable cases with expectations (success or
-  error, result contains, JSON path equals, max latency), saved runs,
-  and a regression comparison between any two runs of a suite.
-- **Health Score**: a transparent 0-100 score computed only from measured
-  data (connection reliability, request success, median latency, test
-  pass rate, schema sanity). Formula documented below. It measures
-  operational health only, not security, correctness, or production
-  readiness.
-- **Capability Comparison**: side-by-side tools, resources, prompts,
-  transport, health, latency, and test pass rates for multiple servers.
-- **Execution Timeline and History**: every connection event, discovery,
-  call, and error recorded in SQLite with redacted payloads; filterable
-  and exportable as JSON.
-- **Security and Permission Inspector**: heuristic flags on tools that
-  look like they write or delete files, run commands, send data, touch
-  credentials, or move money. Flags are advisory (see Security), and
-  flagged tools require an explicit confirmation before each execution.
-- **Integration Code Generator**: an `mcpServers` client config plus
-  minimal Python and JavaScript client examples for a server and tool.
-- **Bundled example MCP server**: a dependency-free Python stdio server
-  (echo, add, divide, time, a slow tool, system info, and a
-  sandbox-confined write tool) with resources, templates, and prompts,
-  plus a starter test suite. Real execution, zero setup.
-- **Simulated demo**: a clearly labeled fake server for visitors who
-  cannot run local processes. Every demo screen is badged SIMULATED and
-  demo data never mixes with real history.
+## Key features
 
-## Quickstart
+- **Server registry** for stdio and Streamable HTTP servers, with per-server timeout and an explicit opt-in for local-network HTTP targets.
+- **Connect and discovery**: initialize handshake, protocol negotiation, and listing of tools, resources, resource templates, and prompts.
+- **Tool playground**: schema-generated argument forms, raw JSON mode, latency display, and the literal JSON-RPC request and response for every call.
+- **Doctor**: a diagnostic pass that reports whether a server connects, what discovery found, and where it fails.
+- **Health scoring** per server from its connection and call history.
+- **Test suites**: saved cases with assertions on status, contained text, JSONPath equality, and maximum latency. Runs are recorded and can be compared over time to spot regressions.
+- **History**: every call, read, prompt fetch, doctor run, and suite run is logged with secrets redacted, and can be exported.
+- **Code generation**: copy-ready client configuration JSON and JavaScript and Python starter snippets for a configured server.
+- **Security built for the job**: credential references instead of stored secrets, redaction in logs and exports, an SSRF guard on HTTP targets, and advisory flags on tools that look sensitive. See Security.
+- **Simulated demo view**: a clearly labeled fake server walkthrough for visitors who do not have an MCP server handy. It is presentation only and never mixed with real results.
 
-```sh
+## Installation and Quick Start
+
+Requirements: Python 3.12 (CI uses 3.12) and Git. Runtime dependency: Flask. No API key or external account is needed.
+
+### Linux and macOS
+
+```bash
+git clone https://github.com/Aaronj87/mcpdocket.git
+cd mcpdocket
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Or the launcher, which creates the virtualenv on first run:
+
+```bash
 bash run.sh
 ```
 
-On Windows, use the PowerShell equivalent instead:
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/Aaronj87/mcpdocket.git
+cd mcpdocket
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python app.py
+```
+
+Or simply:
 
 ```powershell
 .\run.ps1
 ```
 
-or run the app under WSL with `bash run.sh`. The script creates a
-virtualenv, installs Flask and pytest, and starts the app
-on http://127.0.0.1:5000. Then:
+Then open **http://127.0.0.1:5000**. On first run the app creates a "Bundled Example Server" configuration and a starter test suite for it.
 
-1. Open the **Servers** view. A "Bundled Example Server" configuration is
-   already there (creating it started nothing).
-2. Click **Connect**. MCP Docket spawns the bundled server, runs the
-   handshake, and discovers its 7 tools, 2 resources, and 2 prompts.
-3. Open the **Playground**, pick `add`, enter two numbers, and execute.
-4. Open **Test Suites** and run the "Bundled server starter suite".
-5. Run the **Connection Doctor** on the server to see a clean report,
-   then add a server with a nonsense command and run it again to see a
-   useful failure.
+### Environment variables
 
-To try the bundled server standalone:
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `PORT` | No | Port to bind (default 5000). |
 
-```sh
-python3 bundled_server/example_server.py
-```
+State is kept in a SQLite file, `mcpdocket.db`, in the project directory. Delete it to start fresh.
 
-(it speaks MCP on stdin/stdout, so it will sit quietly waiting for
-JSON-RPC input).
+Server credentials are never stored as values. A configuration can reference `env:VAR_NAME` to read a token from the environment at connect time, or `secret:NAME` to read it from the gitignored `mcpdocket-local-secrets.json` file.
+
+## Using MCP Docket
+
+**Try the bundled server.** Open the Playground, pick "Bundled Example Server", click Connect, and call the `add` or `echo` tool. The request and response panes show the exact JSON-RPC that crossed the wire.
+
+**Add your own server.** In Servers, create a configuration: for stdio, the command and arguments you would run in a terminal; for Streamable HTTP, the server URL. Connect, review the discovered tools, resources, and prompts, then call tools from the Playground.
+
+**Build a regression suite.** In Test Suites, add cases against a server: pick a tool, set arguments, and assert on status, response text, a JSONPath value, or latency. Run the suite after each server change; Compare shows how runs differ over time.
+
+**Diagnose a broken server.** Run the Doctor from the server detail view. It separates "cannot start or connect" from "connected but discovery failed" and records its findings in History.
+
+## Screenshots
+
+Server registry and configuration:
+
+![Server registry](docs/screenshots/01-servers.png)
+
+Test suites with the bundled starter suite:
+
+![Test suites](docs/screenshots/03-test-suites.png)
+
+The simulated visitor demo, clearly labeled as simulated:
+
+![Simulated demo view](docs/screenshots/04-demo.png)
+
+## Technology stack
+
+- Python 3.12, Flask 3
+- Hand-rolled MCP client (JSON-RPC over stdio subprocess and Streamable HTTP), no MCP SDK dependency
+- SQLite for configurations, discovery snapshots, suites, and history
+- Vanilla HTML, CSS, and JavaScript frontend
+- pytest for tests, GitHub Actions for CI
 
 ## Architecture
 
-```
-Browser UI (vanilla JS)
-        |  HTTP/JSON
-Flask app (app.py) ---- SQLite (servers, events, suites, runs)
-        |
-MCP client (mcpdocket/client.py)
-   |                    |
-stdio transport     Streamable HTTP transport
-(spawned process)   (POST + Mcp-Session-Id, SSRF-guarded)
-   |                    |
-Your MCP servers    Your MCP servers
-```
+- `app.py` is the Flask application and REST API.
+- `mcpdocket/client.py` is the MCP client: stdio and HTTP transports, the initialize handshake, and tool, resource, and prompt calls.
+- `mcpdocket/doctor.py` runs connection diagnostics. `mcpdocket/health.py` computes per-server health scores.
+- `mcpdocket/suites.py` executes saved test cases and evaluates assertions.
+- `mcpdocket/security.py` holds credential reference resolution, redaction, the SSRF guard, and tool sensitivity flagging.
+- `mcpdocket/schema.py` validates tool arguments against JSON Schema before a call is sent.
+- `mcpdocket/codegen.py` generates client configuration and starter code.
+- `mcpdocket/store.py` is the SQLite persistence layer. `bundled_server/example_server.py` is a small, complete MCP server used for the out-of-box demo and the test suite.
 
-See [docs/architecture.svg](docs/architecture.svg). Modules:
-`client.py` (protocol + transports), `schema.py` (JSON Schema subset
-validator and schema sanity checks), `security.py` (secret references,
-redaction, SSRF guard, sensitivity heuristics), `doctor.py`
-(diagnostics), `health.py` (health score), `suites.py` (case evaluation
-and regression comparison), `codegen.py` (integration code generator),
-`demo.py` (simulated demo data), `store.py` (SQLite).
+## API summary
 
-## Health Score formula
+| Endpoint | Purpose |
+| --- | --- |
+| `GET/POST /api/servers`, `GET/PUT/DELETE /api/servers/<id>` | Manage server configurations |
+| `POST /api/servers/<id>/connect` / `disconnect` | Connect and run discovery |
+| `POST /api/call` | Call a tool on a connected server |
+| `POST /api/read_resource`, `POST /api/get_prompt` | Read a resource / fetch a prompt |
+| `POST /api/servers/<id>/doctor` | Run diagnostics |
+| `GET /api/servers/<id>/health` | Health score for a server |
+| `GET /api/servers/<id>/codegen` | Client config and starter snippets |
+| `GET/POST /api/suites`, `POST /api/suites/<id>/cases` | Manage suites and cases |
+| `POST /api/suites/<id>/run`, `GET /api/suites/<id>/runs` | Run a suite and view past runs |
+| `GET /api/compare_runs`, `GET /api/compare` | Compare runs and servers |
+| `GET /api/history`, `GET /api/history/export` | Call history and export |
+| `GET /api/demo` | The simulated visitor demo payload |
 
-Components (weights renormalize when a component has no data):
-connection reliability 30, request success 25, latency 20 (median
-request latency: 100 ms or less scores 100, 5000 ms or more scores 0,
-linear between), test pass rate 15, schema sanity 10. The score is
-computed only from events MCP Docket recorded itself. No data, no
-score.
+## Running the tests
 
-## Protocol support, stated exactly
-
-Implemented and verified against the bundled server: lifecycle
-(`initialize`, `notifications/initialized`, `ping`), `tools/list`,
-`tools/call`, `resources/list`, `resources/templates/list`,
-`resources/read`, `prompts/list`, `prompts/get`; stdio transport;
-Streamable HTTP transport with JSON and SSE responses and session ID
-handling. Client offers protocol revision 2025-06-18 and accepts the
-server's negotiated version.
-
-Not implemented: the legacy HTTP+SSE transport, OAuth flows, sampling,
-elicitation, roots, logging messages from servers, pagination cursors
-(first page only), and server-initiated requests (answered with a
-JSON-RPC method-not-supported error). See [SECURITY.md](SECURITY.md)
-for the security model and [PUBLISHING.md](PUBLISHING.md) for release
-prep.
-
-## Security highlights
-
-- stdio commands run only from configurations you saved and explicitly
-  connect to. MCP Docket never downloads or auto-runs server commands.
-- HTTP targets are checked by an SSRF guard: loopback, private, and
-  link-local addresses are blocked unless you explicitly enable local
-  network servers on that configuration.
-- Credentials are stored as references (`env:NAME`, or `secret:NAME`
-  resolved from the gitignored `mcpdocket-local-secrets.json`), never as
-  values in the database, history, or exports. Resolved values and
-  credential-shaped strings are redacted before anything is stored.
-- Tool arguments are validated client-side before sending; flagged
-  tools need a per-call confirmation; no tool is ever executed
-  automatically.
-- All server-provided content is treated as untrusted and escaped in
-  the UI.
-
-## Tests
-
-```sh
-.venv/bin/python -m pytest tests/ -q
+```bash
+python -m pytest -q
 ```
 
-33 tests cover the real client against the real bundled server
-(handshake, discovery, calls, protocol errors, tool errors, timeouts),
-the schema validator, suite evaluation and regression comparison, the
-health score math, redaction, the SSRF guard, the Doctor on good and
-broken configurations, the confirmation gate, history recording, and
-the demo labeling.
+The suite (33 tests) covers the MCP client against the bundled server, schema validation, security helpers, suites, and the HTTP API.
+
+## Security and privacy
+
+MCP Docket is a local developer tool. It binds to 127.0.0.1, has no account system, and sends no telemetry. The full model is in [SECURITY.md](SECURITY.md). The short version:
+
+- **Explicit execution only.** A stdio process is spawned only when you click Connect on a configuration you created. A tool runs only when you submit it or run a suite you created. Treat server commands with the same care you would in a terminal, because that is what they are.
+- **Credentials stay references.** Configurations store `env:` or `secret:` references, never values. Resolved values are kept out of the database, history, and exports, and known secrets are redacted from logged payloads.
+- **SSRF guard.** HTTP configurations that resolve to loopback, private, link-local, or reserved addresses are refused unless that configuration explicitly allows local network servers.
+- **No downloads.** MCP Docket never fetches server code. If a configuration says `npx some-server`, that is your configuration's command, shown to you before you connect.
+
+## Current limitations
+
+- Single-user local tool; no authentication. Do not expose it beyond your machine without your own access control.
+- The SSRF guard resolves the hostname at check time and cannot defend against DNS rebinding between check and connect.
+- Health scores are simple heuristics over recent history, useful for spotting change, not a monitoring system.
+- The bundled example server is a teaching tool with a small tool set, not a reference MCP implementation.
 
 ## License
 
