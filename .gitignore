@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.local.json
+mcpdocket-local-secrets.json
+mcpdocket.db
+.DS_Store

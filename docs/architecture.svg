@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="360" viewBox="0 0 880 360" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="880" height="360" fill="#0b1116"/>
+  <text x="24" y="34" fill="#d7e3ea" font-size="18" font-weight="bold">MCP Docket architecture</text>
+
+  <rect x="24" y="60" width="220" height="70" rx="8" fill="#16222b" stroke="#2dd4bf"/>
+  <text x="40" y="88" fill="#d7e3ea" font-size="14" font-weight="bold">Browser UI</text>
+  <text x="40" y="108" fill="#8496a3" font-size="12">vanilla JS, generated forms,</text>
+  <text x="40" y="124" fill="#8496a3" font-size="12">raw JSON panes, timeline</text>
+
+  <rect x="330" y="60" width="220" height="70" rx="8" fill="#16222b" stroke="#38bdf8"/>
+  <text x="346" y="88" fill="#d7e3ea" font-size="14" font-weight="bold">Flask app</text>
+  <text x="346" y="108" fill="#8496a3" font-size="12">servers, calls, doctor, suites,</text>
+  <text x="346" y="124" fill="#8496a3" font-size="12">health, compare, codegen, demo</text>
+
+  <rect x="636" y="60" width="220" height="70" rx="8" fill="#16222b" stroke="#38bdf8"/>
+  <text x="652" y="88" fill="#d7e3ea" font-size="14" font-weight="bold">SQLite</text>
+  <text x="652" y="108" fill="#8496a3" font-size="12">configs (secret references only),</text>
+  <text x="652" y="124" fill="#8496a3" font-size="12">redacted history, suites, runs</text>
+
+  <rect x="330" y="180" width="220" height="70" rx="8" fill="#16222b" stroke="#2dd4bf"/>
+  <text x="346" y="208" fill="#d7e3ea" font-size="14" font-weight="bold">MCP client</text>
+  <text x="346" y="228" fill="#8496a3" font-size="12">JSON-RPC 2.0 lifecycle,</text>
+  <text x="346" y="244" fill="#8496a3" font-size="12">version negotiation, timeouts</text>
+
+  <rect x="120" y="290" width="260" height="52" rx="8" fill="#111a21" stroke="#22333f"/>
+  <text x="136" y="312" fill="#d7e3ea" font-size="13">stdio transport: spawned process</text>
+  <text x="136" y="330" fill="#8496a3" font-size="12">only for saved configs, only on Connect</text>
+
+  <rect x="500" y="290" width="300" height="52" rx="8" fill="#111a21" stroke="#22333f"/>
+  <text x="516" y="312" fill="#d7e3ea" font-size="13">Streamable HTTP transport</text>
+  <text x="516" y="330" fill="#8496a3" font-size="12">POST + Mcp-Session-Id, SSRF guard</text>
+
+  <line x1="244" y1="95" x2="330" y2="95" stroke="#8496a3" stroke-width="2"/>
+  <line x1="550" y1="95" x2="636" y2="95" stroke="#8496a3" stroke-width="2"/>
+  <line x1="440" y1="130" x2="440" y2="180" stroke="#8496a3" stroke-width="2"/>
+  <line x1="380" y1="250" x2="280" y2="290" stroke="#8496a3" stroke-width="2"/>
+  <line x1="500" y1="250" x2="620" y2="290" stroke="#8496a3" stroke-width="2"/>
+</svg>

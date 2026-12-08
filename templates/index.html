@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Docket</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">▣</span> MCP&nbsp;Docket
+    <span class="tag">MCP server dev console</span></div>
+  <nav class="mainnav">
+    <button data-view="servers" class="navbtn active">Servers</button>
+    <button data-view="playground" class="navbtn">Playground</button>
+    <button data-view="suites" class="navbtn">Test Suites</button>
+    <button data-view="compare" class="navbtn">Compare</button>
+    <button data-view="history" class="navbtn">History</button>
+    <button data-view="demo" class="navbtn">Demo</button>
+  </nav>
+  <button id="themeToggle" class="ghost" title="Toggle light/dark">◐ Theme</button>
+</header>
+
+<main>
+  <!-- SERVERS ------------------------------------------------------------>
+  <section id="view-servers" class="view active">
+    <div class="cols">
+      <div class="panel grow">
+        <h2>Server configurations</h2>
+        <p class="hint">Servers are only started when you click <b>Connect</b>. Nothing
+        runs automatically, and no tool is ever executed without you asking.</p>
+        <div id="serverList"></div>
+        <h3>Add a server</h3>
+        <form id="serverForm" class="gridform">
+          <label>Name <input name="name" required placeholder="My MCP server"></label>
+          <label>Transport
+            <select name="transport">
+              <option value="stdio">stdio (local process)</option>
+              <option value="streamable_http">Streamable HTTP</option>
+            </select></label>
+          <label>Command (stdio) <input name="command" placeholder="python3"></label>
+          <label>Args, space separated (stdio) <input name="args" placeholder="/path/to/server.py"></label>
+          <label>Working directory (stdio, optional) <input name="cwd"></label>
+          <label>URL (HTTP) <input name="url" placeholder="http://localhost:8000/mcp"></label>
+          <label>Auth token reference
+            <input name="auth_token_ref" placeholder="env:MY_MCP_TOKEN or secret:my-token">
+          </label>
+          <label>Timeout (seconds) <input name="timeout_s" type="number" value="30" min="1"></label>
+          <label class="check"><input type="checkbox" name="allow_local">
+            Allow local / private network URL (SSRF guard override for servers you run yourself)</label>
+          <button type="submit">Save configuration</button>
+        </form>
+        <p class="hint">Credentials are stored as references only (<code>env:NAME</code> or
+        <code>secret:NAME</code> in the gitignored <code>mcpdocket-local-secrets.json</code>).
+        Resolved values are never written to the database, history, or exports.</p>
+      </div>
+      <div class="panel grow2">
+        <h2>Server detail</h2>
+        <div id="serverDetail"><p class="hint">Select a server to see its health,
+        Connection Doctor, timeline, and integration code.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYGROUND ---------------------------------------------------------->
+  <section id="view-playground" class="view">
+    <div class="cols">
+      <div class="panel">
+        <h2>Tools</h2>
+        <label>Server
+          <select id="pgServer"></select></label>
+        <button id="pgConnect" class="primary">Connect</button>
+        <div id="pgStatus" class="hint"></div>
+        <div id="toolList"></div>
+        <h3>Resources</h3><div id="resourceList"></div>
+        <h3>Prompts</h3><div id="promptList"></div>
+      </div>
+      <div class="panel grow2">
+        <h2>Tool playground</h2>
+        <div id="toolPanel"><p class="hint">Connect to a server and pick a tool.
+        Forms are generated from the tool's input schema. Flagged tools need an
+        explicit confirmation before they run.</p></div>
+        <div class="jsoncols">
+          <div><h4>Request</h4><pre id="reqJson" class="json">{}</pre></div>
+          <div><h4>Response <span id="respMeta" class="hint"></span></h4>
+            <pre id="respJson" class="json">{}</pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUITES -------------------------------------------------------------->
+  <section id="view-suites" class="view">
+    <div class="cols">
+      <div class="panel grow">
+        <h2>Test suites</h2>
+        <div id="suiteList"></div>
+        <h3>New suite</h3>
+        <form id="suiteForm" class="gridform">
+          <label>Name <input name="name" required></label>
+          <label>Server <select name="server_id" id="suiteServer"></select></label>
+          <button type="submit">Create suite</button>
+        </form>
+      </div>
+      <div class="panel grow2">
+        <h2>Suite detail &amp; runs</h2>
+        <div id="suiteDetail"><p class="hint">Pick a suite to add cases, run it,
+        and compare runs for regressions.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE --------------------------------------------------------------->
+  <section id="view-compare" class="view">
+    <div class="panel">
+      <h2>Capability comparison</h2>
+      <p class="hint">Side by side from discovered capabilities and measured data only.</p>
+      <div id="comparePick"></div>
+      <button id="compareBtn" class="primary">Compare selected</button>
+      <div id="compareTable"></div>
+    </div>
+  </section>
+
+  <!-- HISTORY --------------------------------------------------------------->
+  <section id="view-history" class="view">
+    <div class="panel">
+      <h2>Execution history</h2>
+      <label>Server <select id="histServer"><option value="">All servers</option></select></label>
+      <label>Kind
+        <select id="histKind">
+          <option value="">All</option><option>connect</option><option>initialized</option>
+          <option>response</option><option>error</option><option>tool_call</option>
+          <option>resource_read</option><option>doctor</option><option>disconnect</option>
+        </select></label>
+      <button id="histRefresh">Refresh</button>
+      <a class="buttonlike" href="/api/history/export">Export JSON</a>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- DEMO ------------------------------------------------------------------>
+  <section id="view-demo" class="view">
+    <div class="panel">
+      <h2>Simulated demo <span class="badge sim">SIMULATED</span></h2>
+      <p class="hint">Everything in this view is built-in fake data for visitors who
+      cannot run a local server process. It never touches a real MCP server.
+      For the real thing, connect to the Bundled Example Server under Servers.</p>
+      <div id="demoContent"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">MCP Docket 0.1.0 · Local only · Protocol revision offered: 2025-06-18 (negotiated with each server)</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
