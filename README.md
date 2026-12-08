@@ -8,19 +8,15 @@ problems, and keep a full history of everything that happened, all in one
 local app with no account and no cloud component.
 
 > **Name note:** This project was renamed from "MCP Studio" to
-> **MCP Docket** on 2026-12-08. The name check
-> ([NAME-CHECK-2026-12-08.md](NAME-CHECK-2026-12-08.md)) found "MCP
-> Studio" is AVOID (Nexla and DigitalAPI sell exact-name products in the
-> MCP space). Two screening rounds found no fully collision-free name in
-> this crowded namespace; MCP Docket was the closest match with no
-> exact-name competitor, and its CAUTION status and residual risks are
-> documented in the name check.
+> **MCP Docket** on 2026-12-08, because other products in the MCP space
+> already use the old name.
 
-![MCP Docket dashboard](docs/screenshots/dashboard.png)
-*(Screenshot placeholder: capture the Servers view after connecting to the bundled example server.)*
-
-![Tool playground](docs/screenshots/playground.png)
-*(Screenshot placeholder: capture the Playground with the `add` tool result and raw JSON panes.)*
+**What running it shows:** a local web app at http://127.0.0.1:5000 with
+views for Servers (saved server configurations and connect/disconnect),
+the Tool Playground (schema-generated forms with raw request and
+response panes), Test Suites, the Connection Doctor, capability
+comparison, and the execution history timeline. Connect to the bundled
+example server first to see every view populated with real data.
 
 ## Why
 
@@ -81,10 +77,17 @@ capability comparison, and generated starter integration code.
 ## Quickstart
 
 ```sh
-./run.sh
+bash run.sh
 ```
 
-This creates a virtualenv, installs Flask and pytest, and starts the app
+On Windows, use the PowerShell equivalent instead:
+
+```powershell
+.\run.ps1
+```
+
+or run the app under WSL with `bash run.sh`. The script creates a
+virtualenv, installs Flask and pytest, and starts the app
 on http://127.0.0.1:5000. Then:
 
 1. Open the **Servers** view. A "Bundled Example Server" configuration is

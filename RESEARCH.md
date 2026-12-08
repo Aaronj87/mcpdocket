@@ -3,8 +3,7 @@
 > **Rename note (2026-12-08):** This project was renamed from "MCP
 > Studio" to **MCP Docket** (folder and package `mcpdocket`). The
 > research below was written under the original working name and is kept
-> as history; see NAME-CHECK-2026-12-08.md for the screening and the
-> decision.
+> as history.
 
 Date: 2026-12-08. Research was kept brief by design; the priority was a
 working, verified initial release.

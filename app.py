@@ -2,7 +2,7 @@
 """MCP Docket: a visual development, testing, debugging, and monitoring
 environment for Model Context Protocol (MCP) servers.
 
-Run with:  python3 app.py   (or ./run.sh)
+Run with:  python3 app.py   (or bash run.sh)
 Then open http://127.0.0.1:5000
 
 Nothing connects anywhere on startup. Server processes are spawned only

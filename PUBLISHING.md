@@ -5,24 +5,19 @@ publicly before that approval.
 
 ## Before publishing
 
-- [x] **Rename the project.** Done 2026-12-08: "MCP Studio" (AVOID per
-      NAME-CHECK-2026-12-08.md; Nexla, DigitalAPI, and an npm package
-      already use it in the MCP space) renamed to **MCP Docket**.
-      Round 2 screening (24 names, deep check on MCP Docket plus a
-      fresh batch) found no fully CLEAR name in this namespace, so MCP
-      Docket was adopted as the fallback: closest match, no exact-name
-      competitor, CAUTION status and residual risks documented in the
-      name check. Folder, package name, README title, UI branding, DB
+- [x] **Rename the project.** Done 2026-12-08: "MCP Studio" renamed to
+      **MCP Docket** after name screening found other MCP products using
+      the old name. Folder, package name, README title, UI branding, DB
       filename, and secrets filename all renamed.
 - [ ] Suggested repository name at publication: `mcpdocket`.
-- [ ] Replace the screenshot placeholders in README.md with real
-      captures (Servers view connected to the bundled server, Playground
-      with a result, Doctor report, suite regression view).
+- [ ] Add real screenshots to README.md (Servers view connected to the
+      bundled server, Playground with a result, Doctor report, suite
+      regression view).
 - [ ] Record a short demo GIF: connect to the bundled server, run the
       `add` tool, run the starter suite, run the Doctor on a broken
       config.
 - [ ] Confirm the test suite passes from a clean checkout:
-      `./run.sh` once, then `.venv/bin/python -m pytest tests/ -q`
+      `bash run.sh` once, then `.venv/bin/python -m pytest tests/ -q`
       (33 tests at initial release).
 - [ ] Decide on the hosted demo: the simulated Demo view works in the
       local app; a public hosted demo would need the app deployed
